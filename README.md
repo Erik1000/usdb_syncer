@@ -25,6 +25,18 @@ There are three ways to run USDB Syncer:
 > [!IMPORTANT]  
 > Linux users should check [Linux Compatibility](#linux-compatibility) as additional configuration is usually required.
 
+## Export an UltraStar Deluxe playlist
+
+Select songs in the table, then choose **Songs → Export selected songs as UltraStar Playlist...**
+(also available in the right-click menu). Choose a destination in the Save dialog;
+the `.upl` extension is added automatically and the filename becomes the playlist name.
+Place the saved file in UltraStar Deluxe's `playlists` directory.
+
+The export uses local song headers when available, otherwise USDB artist/title metadata.
+Songs must be available in UltraStar Deluxe with matching artist and title to appear.
+The [UltraStar Deluxe playlist loader/writer](https://github.com/UltraStar-Deluxe/USDX/blob/master/src/base/UPlaylist.pas)
+uses UTF-8 text with `#Name:`, `#Songs:`, and one `Artist : Title` entry per line.
+
 ## Development
 
 **USDB Syncer** is written in Python, and uses uv to manage its dependencies.

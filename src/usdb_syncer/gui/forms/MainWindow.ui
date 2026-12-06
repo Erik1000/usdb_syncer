@@ -294,6 +294,7 @@
     <addaction name="menu_custom_data"/>
     <addaction name="action_pin"/>
     <addaction name="action_preview"/>
+    <addaction name="action_export_ultrastar_playlist"/>
     <addaction name="separator"/>
     <addaction name="action_delete"/>
    </widget>
@@ -604,6 +605,18 @@
    </property>
    <property name="toolTip">
     <string>Write the IDs of the selected songs to a file</string>
+   </property>
+  </action>
+  <action name="action_export_ultrastar_playlist">
+   <property name="icon">
+    <iconset resource="../resources/qt/resources.qrc">
+     <normaloff>:/icons/document-export.png</normaloff>:/icons/document-export.png</iconset>
+   </property>
+   <property name="text">
+    <string>Export selected songs as UltraStar &amp;Playlist...</string>
+   </property>
+   <property name="toolTip">
+    <string>Save the selected songs as an UltraStar Deluxe playlist (.upl)</string>
    </property>
   </action>
   <action name="action_songs_download">

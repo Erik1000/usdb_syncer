@@ -36,6 +36,7 @@ from usdb_syncer.gui.usdb_login_dialog import UsdbLoginDialog
 from usdb_syncer.gui.usdb_upload_dialog import submit_or_reject_selected
 from usdb_syncer.gui.webserver_dialog import WebserverDialog
 from usdb_syncer.logger import logger
+from usdb_syncer.playlist_export import write_ultrastar_playlist
 from usdb_syncer.song_loader import DownloadManager
 from usdb_syncer.sync_meta import SyncMeta
 from usdb_syncer.usdb_scraper import SessionManager, UserRole, post_song_rating
@@ -139,6 +140,11 @@ class MainWindow(Ui_MainWindow, QMainWindow):
             ),
             (self.action_import_usdb_ids, self._import_usdb_ids_from_files, None),
             (self.action_export_usdb_ids, self._export_usdb_ids_to_file, None),
+            (
+                self.action_export_ultrastar_playlist,
+                self._export_ultrastar_playlist_to_file,
+                None,
+            ),
             (
                 self.action_show_log,
                 lambda: open_path_or_file(AppPaths.log.parent),
@@ -383,6 +389,33 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         notification.success(f"Exported {len(selected_ids)} USDB IDs.")
         logger.info(f"Exported {len(selected_ids)} USDB IDs to {path}.")
 
+    def _export_ultrastar_playlist_to_file(self) -> None:
+        songs = list(self.table.selected_songs())
+        if not songs:
+            notification.error("No songs selected to export to an UltraStar playlist.")
+            return
+
+        dialog = QFileDialog(
+            self,
+            caption="Export selected songs as an UltraStar Deluxe playlist",
+            directory=str(Path.cwd() / "playlist.upl"),
+            filter="UltraStar Deluxe Playlist (*.upl)",
+        )
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("upl")
+        if not dialog.exec():
+            return
+        path = Path(dialog.selectedFiles()[0])
+        try:
+            count = write_ultrastar_playlist(path, songs)
+        except (OSError, ValueError) as error:
+            logger.exception(f"Failed to export UltraStar playlist to {path}.")
+            notification.error(f"Could not export UltraStar playlist: {error}")
+            return
+
+        notification.success(f"Exported {count} songs to an UltraStar playlist.")
+        logger.info(f"Exported {count} songs to UltraStar playlist {path}.")
+
     def _show_current_song_in_usdb(self) -> None:
         if song := self.table.current_song():
             logger.debug(f"Opening song page #{song.song_id} in webbrowser.")
@@ -525,6 +558,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.action_find_local_songs.setIcon(icons.Icon.DATABASE.icon(key))
         self.action_import_usdb_ids.setIcon(icons.Icon.FILE_IMPORT.icon(key))
         self.action_export_usdb_ids.setIcon(icons.Icon.FILE_EXPORT.icon(key))
+        self.action_export_ultrastar_playlist.setIcon(icons.Icon.FILE_EXPORT.icon(key))
         self.action_preview.setIcon(icons.Icon.ULTRASTAR_GAME.icon(key))
         self.action_licenses.setIcon(icons.Icon.PUZZLE.icon(key))
 
