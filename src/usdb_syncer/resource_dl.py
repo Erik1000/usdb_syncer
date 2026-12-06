@@ -24,7 +24,13 @@ from usdb_syncer.constants import YtErrorMsg
 from usdb_syncer.discord import notify_discord
 from usdb_syncer.logger import Logger, song_logger
 from usdb_syncer.postprocessing import normalize_audio
-from usdb_syncer.settings import AudioNormalization, Browser, MaxSize, YtdlpRateLimit
+from usdb_syncer.settings import (
+    AudioNormalization,
+    Browser,
+    MaxSize,
+    YtdlpRateLimit,
+    get_ytdlp_always_use_cookies,
+)
 from usdb_syncer.utils import video_url_from_resource
 
 if TYPE_CHECKING:
@@ -162,7 +168,9 @@ def download_audio(
         }
         ydl_opts["postprocessors"] = [postprocessor]
 
-    dl_result = _download_resource(resource, ydl_opts, logger)
+    dl_result = _download_resource(
+        resource, ydl_opts, logger, get_ytdlp_always_use_cookies()
+    )
     if not dl_result.content:
         return dl_result
     if options.normalization is not AudioNormalization.DISABLE:
@@ -185,7 +193,9 @@ def download_video(
     ydl_opts = _ytdl_options(
         options.ytdl_format(), browser, path_stem, options.rate_limit
     )
-    return _download_resource(resource, ydl_opts, logger)
+    return _download_resource(
+        resource, ydl_opts, logger, get_ytdlp_always_use_cookies()
+    )
 
 
 def fallback_resource_is_audio_only(
@@ -204,7 +214,9 @@ def fallback_resource_is_audio_only(
             segment_only=True,
         )
 
-        dl_result = _download_resource(url, ydl_opts, logger)
+        dl_result = _download_resource(
+            url, ydl_opts, logger, get_ytdlp_always_use_cookies()
+        )
         if not dl_result.content:
             return False
 
@@ -311,13 +323,14 @@ def _ytdl_options(
 
 
 def _download_resource(
-    resource: str, options: YtdlOptions, logger: Logger
+    resource: str, options: YtdlOptions, logger: Logger, always_use_cookies: bool
 ) -> ResourceDLResult[str]:
     if (url := video_url_from_resource(resource)) is None:
         return ResourceDLResult[str](error=ResourceDLError(type=DLErrType.INVALID))
 
-    options_without_cookies = options.copy()
-    options_without_cookies.pop("cookiesfrombrowser", None)
+    options_without_cookies = options if always_use_cookies else options.copy()
+    if not always_use_cookies:
+        options_without_cookies.pop("cookiesfrombrowser", None)
 
     with yt_dlp.YoutubeDL(options_without_cookies) as ydl:  # pyright: ignore[reportArgumentType]  # yt-dlp expects dynamic params
         try:

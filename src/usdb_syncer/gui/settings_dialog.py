@@ -306,6 +306,9 @@ class SettingsDialog(Ui_Dialog, QDialog):
         self.comboBox_browser.setCurrentIndex(
             self.comboBox_browser.findData(settings.get_browser())
         )
+        self.checkBox_ytdlp_always_use_cookies.setChecked(
+            settings.get_ytdlp_always_use_cookies()
+        )
         self.checkBox_auto_update.setChecked(settings.get_auto_update())
         self.groupBox_cover.setChecked(settings.get_cover())
         self.comboBox_cover_max_size.setCurrentIndex(
@@ -479,6 +482,9 @@ class SettingsDialog(Ui_Dialog, QDialog):
         theme.Theme.new(new_theme, new_primary_color, colored_background).apply()
         settings.set_auto_update(self.checkBox_auto_update.isChecked())
         settings.set_browser(self.comboBox_browser.currentData())
+        settings.set_ytdlp_always_use_cookies(
+            self.checkBox_ytdlp_always_use_cookies.isChecked()
+        )
         settings.set_cover(self.groupBox_cover.isChecked())
         settings.set_cover_max_size(self.comboBox_cover_max_size.currentData())
         settings.set_cover_quality_indicators(

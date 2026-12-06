@@ -340,7 +340,7 @@ class _WebserverManager:
             show_nonlocal_songs=show_nonlocal_songs,
             allow_downloading=allow_downloading,
         )
-        cls.host = (host or "").strip() or get_local_ip()
+        cls.host = (host or "").strip() or "0.0.0.0"  # noqa: S104
         cls._validate_port(port)
         try:
             cls._server = werkzeug.serving.make_server(

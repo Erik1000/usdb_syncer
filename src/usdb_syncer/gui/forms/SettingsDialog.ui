@@ -252,6 +252,16 @@
                 </property>
                </widget>
               </item>
+              <item row="1" column="1">
+               <widget class="QCheckBox" name="checkBox_ytdlp_always_use_cookies">
+                <property name="toolTip">
+                 <string>Pass browser cookies to yt-dlp on the first download attempt instead of only using them when a retry is needed.</string>
+                </property>
+                <property name="text">
+                 <string>Always use browser cookies for YouTube downloads</string>
+                </property>
+               </widget>
+              </item>
              </layout>
             </widget>
            </item>

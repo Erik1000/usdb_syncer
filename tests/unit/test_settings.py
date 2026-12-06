@@ -64,7 +64,7 @@ def test_persisting_saved_search(temp: bool, isolated_qsettings: Path) -> None:
 
 @pytest.mark.parametrize("temp", [False, True])
 def test_webserver_host_setting(temp: bool, isolated_qsettings: Path) -> None:
-    assert settings.get_webserver_host() == ""
+    assert settings.get_webserver_host() == "0.0.0.0"  # noqa: S104
     settings.set_webserver_host(" 127.0.0.1 ", temp=temp)
     assert settings.get_webserver_host() == "127.0.0.1"
 

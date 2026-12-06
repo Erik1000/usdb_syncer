@@ -207,6 +207,7 @@ class SettingKey(Enum):
     FFMPEG_DIR = "ffmpeg_dir"
     AUTO_UPDATE = "downloads/auto_update"
     BROWSER = "downloads/browser"
+    YTDLP_ALWAYS_USE_COOKIES = "downloads/ytdlp_always_use_cookies"
     TXT = "downloads/txt"
     ENCODING = "downloads/encoding"
     NEWLINE = "downloads/newline"
@@ -1183,6 +1184,14 @@ def set_browser(value: Browser, temp: bool = False) -> None:
     _Settings.set(SettingKey.BROWSER, value, lambda v: v.value, temp=temp)
 
 
+def get_ytdlp_always_use_cookies() -> bool:
+    return _Settings.get_bool(SettingKey.YTDLP_ALWAYS_USE_COOKIES, False)
+
+
+def set_ytdlp_always_use_cookies(value: bool, temp: bool = False) -> None:
+    _Settings.set_bool(SettingKey.YTDLP_ALWAYS_USE_COOKIES, value, temp=temp)
+
+
 def get_song_dir() -> Path:
     return _Settings.get_path(
         SettingKey.SONG_DIR, Path.home().joinpath("songs").resolve()
@@ -1526,7 +1535,7 @@ def set_webserver_title(title: str, temp: bool = False) -> None:
 
 
 def get_webserver_host() -> str:
-    return _Settings.get_str(SettingKey.WEBSERVER_HOST, "")
+    return _Settings.get_str(SettingKey.WEBSERVER_HOST, "0.0.0.0")  # noqa: S104
 
 
 def set_webserver_host(host: str, temp: bool = False) -> None:

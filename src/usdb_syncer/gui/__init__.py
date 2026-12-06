@@ -137,8 +137,7 @@ class CliArgs:
         )
         serve.add_argument(
             "--host",
-            help="Host or IP address to bind to. Default is the device's LAN address. "
-            "Use 0.0.0.0 to listen on all IPv4 interfaces. "
+            help="Host or IP address to bind to. Default is 0.0.0.0 (all IPv4 interfaces). "
             "Use 127.0.0.1 (localhost) to not be accessible by other devices "
             "on the local network.",
         )
